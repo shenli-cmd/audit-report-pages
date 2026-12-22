@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vw人员审核日报</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f6fa; color: #333; }
+  .container { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+
+  .header { text-align: center; margin-bottom: 32px; }
+  .header h1 { font-size: 28px; color: #1a1a2e; margin-bottom: 6px; }
+  .header p { color: #888; font-size: 14px; }
+  .header .date-badge { display: inline-block; background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 6px 20px; border-radius: 20px; font-size: 15px; margin-top: 8px; }
+
+  .summary-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+  .card { background: white; border-radius: 16px; padding: 20px; text-align: center; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .card .value { font-size: 28px; font-weight: 700; color: #1a1a2e; }
+  .card .label { font-size: 13px; color: #999; margin-top: 4px; }
+  .card.red .value { color: #e74c3c; }
+  .card.green .value { color: #27ae60; }
+  .card.blue .value { color: #2980b9; }
+
+  .section-title { font-size: 18px; color: #1a1a2e; margin-bottom: 16px; padding-left: 12px; border-left: 4px solid #667eea; }
+  .section { margin-bottom: 36px; }
+
+  table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  thead th { background: #f8f9fc; padding: 14px 16px; text-align: left; font-size: 13px; color: #666; font-weight: 500; border-bottom: 1px solid #eee; }
+  thead th:not(:first-child) { text-align: right; }
+  tbody td { padding: 12px 16px; font-size: 14px; border-bottom: 1px solid #f5f5f5; }
+  tbody td:not(:first-child) { text-align: right; font-family: 'Monaco', 'Consolas', monospace; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #f8f9fc; }
+
+  .tag-danger { background: #fee; color: #c0392b; padding: 2px 8px; border-radius: 4px; font-size: 12px; margin-left: 6px; }
+  .tag-warning { background: #fff3cd; color: #856404; padding: 2px 8px; border-radius: 4px; font-size: 12px; margin-left: 6px; }
+
+  .person-card { background: white; border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .person-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .person-name { font-size: 17px; font-weight: 600; color: #1a1a2e; }
+  .person-meta { font-size: 13px; color: #888; }
+  .person-stats { display: flex; gap: 24px; }
+  .person-stat { text-align: center; }
+  .person-stat .val { font-size: 20px; font-weight: 700; }
+  .person-stat .lbl { font-size: 12px; color: #999; }
+
+  .area-list { display: flex; flex-direction: column; gap: 8px; }
+  .area-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #f8f9fc; border-radius: 8px; font-size: 14px; }
+  .area-item .area-name { color: #333; font-weight: 500; }
+  .area-item .area-right { display: flex; align-items: center; gap: 12px; }
+  .area-item .area-count { color: #666; font-family: 'Monaco', 'Consolas', monospace; }
+
+  .progress-bar { height: 6px; background: #eee; border-radius: 3px; margin-top: 6px; overflow: hidden; }
+  .progress-bar .fill { height: 100%; border-radius: 3px; transition: width 0.3s; }
+
+  .footer { text-align: center; color: #ccc; font-size: 12px; margin-top: 40px; padding: 20px; }
+
+  @media (max-width: 640px) {
+    .summary-cards { grid-template-columns: repeat(2, 1fr); }
+    table { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>vw人员审核日报</h1>
+    <div class="date-badge" id="reportDate">加载中...</div>
+    <p>数据来源：各业务线分天审核数据</p>
+  </div>
+
+  <!-- 整体汇总卡片 -->
+  <div class="summary-cards">
+    <div class="card blue">
+      <div class="value" id="totalAudit">-</div>
+      <div class="label">总审核量</div>
+    </div>
+    <div class="card green">
+      <div class="value" id="totalPass">-</div>
+      <div class="label">通过量</div>
+    </div>
+    <div class="card red">
+      <div class="value" id="totalDel">-</div>
+      <div class="label">删除量</div>
+    </div>
+    <div class="card">
+      <div class="value" id="totalPeople">-</div>
+      <div class="label">涉及人员</div>
+    </div>
+  </div>
+
+  <!-- 各人员总量表 -->
+  <div class="section">
+    <div class="section-title">各vw人员总量汇总</div>
+    <table id="summaryTable">
+      <thead>
+        <tr>
+          <th>审核人</th>
+          <th>审核量</th>
+          <th>通过量</th>
+          <th>删除量</th>
+          <th>删除率</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- 各审核区明细 -->
+  <div class="section">
+    <div class="section-title">各vw人员各审核区明细</div>
+    <div id="detailContainer"></div>
+  </div>
+
+  <div class="footer">
+    本报告由 WorkBuddy 自动生成 · 数据每日更新
+  </div>
+</div>
+
+<script>
+const DATA = {"monthDay": "12月21日", "date": "2026-12-21", "totalAudit": 161443, "totalPass": 150849, "totalDel": 10594, "totalPassRate": 93.44, "totalDelRate": 6.56, "summary": [{"姓名": "郑钰洁01-vw", "totalAudit": 26328, "totalPass": 25503, "totalDel": 825, "totalDelRate": 3.13}, {"姓名": "尔古拉尾01-vw", "totalAudit": 22507, "totalPass": 19983, "totalDel": 2524, "totalDelRate": 11.21}, {"姓名": "兰悦洋01-vw", "totalAudit": 20471, "totalPass": 19955, "totalDel": 516, "totalDelRate": 2.52}, {"姓名": "雷晓娟01-vw", "totalAudit": 15817, "totalPass": 12925, "totalDel": 2892, "totalDelRate": 18.28}, {"姓名": "颜小丽01-vw", "totalAudit": 13614, "totalPass": 12619, "totalDel": 995, "totalDelRate": 7.31}, {"姓名": "张丽蓉02-vw", "totalAudit": 12378, "totalPass": 12353, "totalDel": 25, "totalDelRate": 0.2}, {"姓名": "赖宇01-vw", "totalAudit": 11687, "totalPass": 11345, "totalDel": 342, "totalDelRate": 2.93}, {"姓名": "李达玮01-vw", "totalAudit": 9949, "totalPass": 8974, "totalDel": 975, "totalDelRate": 9.8}, {"姓名": "丁铭浩01-vw", "totalAudit": 9674, "totalPass": 9597, "totalDel": 77, "totalDelRate": 0.8}, {"姓名": "李文旭01-vw", "totalAudit": 8897, "totalPass": 7806, "totalDel": 1091, "totalDelRate": 12.26}, {"姓名": "陶明濠01-vw", "totalAudit": 4807, "totalPass": 4662, "totalDel": 145, "totalDelRate": 3.02}, {"姓名": "周国02-vw", "totalAudit": 4580, "totalPass": 4437, "totalDel": 143, "totalDelRate": 3.12}, {"姓名": "廖俊凯01-vw", "totalAudit": 734, "totalPass": 690, "totalDel": 44, "totalDelRate": 5.99}], "detail_by_person": [{"name": "郑钰洁01-vw", "totalAudit": 26328, "totalPass": 25503, "totalDel": 825, "totalDelRate": 3.13, "areas": [{"area": "PK视频-切帧（存量）", "count": 9481, "del": 22, "delRate": 0.23}, {"area": "PK题目(iframe)", "count": 9313, "del": 5, "delRate": 0.05}, {"area": "UK通用审核", "count": 2356, "del": 190, "delRate": 8.06}, {"area": "VIP视频-大盘评估", "count": 1703, "del": 2, "delRate": 0.12}, {"area": "PK题目时效1h", "count": 1180, "del": 5, "delRate": 0.42}, {"area": "CK社区图文帖时效10min", "count": 737, "del": 405, "delRate": 54.95}, {"area": "PK视频题目(管低质5以内运算)日清iframe", "count": 242, "del": 0, "delRate": 0.0}, {"area": "KAI业务时效30min", "count": 205, "del": 115, "delRate": 56.1}, {"area": "PK视频题目(管低质5以内运算）iframe时效1h", "count": 163, "del": 6, "delRate": 3.68}, {"area": "试卷征集时效1h", "count": 143, "del": 0, "delRate": 0.0}, {"area": "k评论审核区", "count": 127, "del": 20, "delRate": 15.75}, {"area": "PK试卷时效30min", "count": 87, "del": 0, "delRate": 0.0}, {"area": "编程vip时效15min", "count": 83, "del": 0, "delRate": 0.0}, {"area": "PK视频题目(管低质5以内运算）", "count": 71, "del": 0, "delRate": 0.0}, {"area": "CK社区二级评论时效15min", "count": 64, "del": 11, "delRate": 17.19}, {"area": "成人图文区", "count": 60, "del": 14, "delRate": 23.33}, {"area": "成人评论", "count": 49, "del": 1, "delRate": 2.04}, {"area": "k视频", "count": 35, "del": 1, "delRate": 2.86}, {"area": "K短文本帖时效4h", "count": 33, "del": 8, "delRate": 24.24}, {"area": "K封面图审核区", "count": 32, "del": 0, "delRate": 0.0}, {"area": "K长文本帖时效4h", "count": 29, "del": 3, "delRate": 10.34}, {"area": "PK试卷iframe", "count": 28, "del": 0, "delRate": 0.0}, {"area": "CK社区一级评论时效15min", "count": 26, "del": 5, "delRate": 19.23}, {"area": "k长文本帖时效1h", "count": 23, "del": 4, "delRate": 17.39}, {"area": "成人昵称", "count": 17, "del": 6, "delRate": 35.29}, {"area": "PKvip提问时效5min", "count": 10, "del": 1, "delRate": 10.0}, {"area": "PKvip回答时效5min", "count": 8, "del": 0, "delRate": 0.0}, {"area": "家长昵称", "count": 7, "del": 0, "delRate": 0.0}, {"area": "PK题目", "count": 5, "del": 0, "delRate": 0.0}, {"area": "光速写作-昵称", "count": 5, "del": 0, "delRate": 0.0}, {"area": "PK视频-切帧（增量）时效1h", "count": 4, "del": 0, "delRate": 0.0}, {"area": "PK题目时效20min", "count": 1, "del": 0, "delRate": 0.0}, {"area": "AI昵称", "count": 1, "del": 1, "delRate": 100.0}]}, {"name": "尔古拉尾01-vw", "totalAudit": 22507, "totalPass": 19983, "totalDel": 2524, "totalDelRate": 11.21, "areas": [{"area": "PK题目(iframe)", "count": 6053, "del": 3, "delRate": 0.05}, {"area": "CK社区二级评论时效15min", "count": 3231, "del": 789, "delRate": 24.42}, {"area": "PU题目打标(iframe)", "count": 2736, "del": 59, "delRate": 2.16}, {"area": "UK通用审核", "count": 2528, "del": 118, "delRate": 4.67}, {"area": "CK社区一级评论时效15min", "count": 1512, "del": 642, "delRate": 42.46}, {"area": "PK视频-切帧（存量）", "count": 1449, "del": 4, "delRate": 0.28}, {"area": "PK题目过存量（iframe）", "count": 1398, "del": 6, "delRate": 0.43}, {"area": "CK社区图文帖时效10min", "count": 1213, "del": 773, "delRate": 63.73}, {"area": "成人图文区", "count": 673, "del": 2, "delRate": 0.3}, {"area": "PKvip回答时效5min", "count": 426, "del": 0, "delRate": 0.0}, {"area": "试卷征集时效1h", "count": 214, "del": 1, "delRate": 0.47}, {"area": "k长文本帖时效1h", "count": 200, "del": 46, "delRate": 23.0}, {"area": "PK视频题目(管低质5以内运算）iframe时效1h", "count": 186, "del": 3, "delRate": 1.61}, {"area": "PKvip提问时效5min", "count": 152, "del": 8, "delRate": 5.26}, {"area": "K短文本帖时效4h", "count": 100, "del": 27, "delRate": 27.0}, {"area": "PK题目时效20min", "count": 86, "del": 0, "delRate": 0.0}, {"area": "AI昵称", "count": 74, "del": 38, "delRate": 51.35}, {"area": "K封面图审核区", "count": 51, "del": 0, "delRate": 0.0}, {"area": "编程vip时效15min", "count": 49, "del": 2, "delRate": 4.08}, {"area": "k视频", "count": 39, "del": 0, "delRate": 0.0}, {"area": "PK题目时效1h", "count": 38, "del": 1, "delRate": 2.63}, {"area": "成人评论", "count": 27, "del": 0, "delRate": 0.0}, {"area": "PK试卷时效30min", "count": 22, "del": 0, "delRate": 0.0}, {"area": "k文件审核区", "count": 20, "del": 2, "delRate": 10.0}, {"area": "PK视频题目(管低质5以内运算）", "count": 10, "del": 0, "delRate": 0.0}, {"area": "PK视频题目(管低质5以内运算)时效1h", "count": 6, "del": 0, "delRate": 0.0}, {"area": "PK试卷iframe", "count": 5, "del": 0, "delRate": 0.0}, {"area": "k昵称", "count": 4, "del": 0, "delRate": 0.0}, {"area": "成人昵称", "count": 3, "del": 0, "delRate": 0.0}, {"area": "PK视频-切帧（增量）时效1h", "count": 2, "del": 0, "delRate": 0.0}]}, {"name": "兰悦洋01-vw", "totalAudit": 20471, "totalPass": 19955, "totalDel": 516, "totalDelRate": 2.52, "areas": [{"area": "PK题目(iframe)", "count": 11126, "del": 11, "delRate": 0.1}, {"area": "PK题目过存量（iframe）", "count": 3012, "del": 20, "delRate": 0.66}, {"area": "PK视频-切帧（存量）", "count": 1700, "del": 6, "delRate": 0.35}, {"area": "UK通用审核", "count": 740, "del": 0, "delRate": 0.0}, {"area": "编程时效2h", "count": 716, "del": 16, "delRate": 2.23}, {"area": "PK视频题目(管低质5以内运算)日清iframe", "count": 609, "del": 0, "delRate": 0.0}, {"area": "k评论审核区", "count": 417, "del": 80, "delRate": 19.18}, {"area": "VIP视频-大盘评估", "count": 297, "del": 1, "delRate": 0.34}, {"area": "CK社区图文帖时效10min", "count": 274, "del": 181, "delRate": 66.06}, {"area": "K推荐词审核区", "count": 246, "del": 56, "delRate": 22.76}, {"area": "PK题目时效1h", "count": 232, "del": 9, "delRate": 3.88}, {"area": "PK视频题目(管低质5以内运算）iframe时效1h", "count": 201, "del": 1, "delRate": 0.5}, {"area": "CK社区二级评论时效15min", "count": 122, "del": 17, "delRate": 13.93}, {"area": "K短文本帖时效4h", "count": 119, "del": 48, "delRate": 40.34}, {"area": "编程vip时效15min", "count": 115, "del": 1, "delRate": 0.87}, {"area": "成人图文区", "count": 91, "del": 0, "delRate": 0.0}, {"area": "CK社区一级评论时效15min", "count": 89, "del": 36, "delRate": 40.45}, {"area": "PU题目打标(iframe)", "count": 72, "del": 1, "delRate": 1.39}, {"area": "k昵称", "count": 58, "del": 10, "delRate": 17.24}, {"area": "PKvip回答时效5min", "count": 50, "del": 0, "delRate": 0.0}, {"area": "k长文本帖时效1h", "count": 45, "del": 11, "delRate": 24.44}, {"area": "PK试卷时效30min", "count": 30, "del": 0, "delRate": 0.0}, {"area": "PK试卷iframe", "count": 23, "del": 1, "delRate": 4.35}, {"area": "K长文本帖时效4h", "count": 19, "del": 5, "delRate": 26.32}, {"area": "K封面图审核区", "count": 14, "del": 0, "delRate": 0.0}, {"area": "AI昵称", "count": 13, "del": 3, "delRate": 23.08}, {"area": "PK视频题目(管低质5以内运算）", "count": 11, "del": 0, "delRate": 0.0}, {"area": "PK视频题目(管低质5以内运算)时效1h", "count": 10, "del": 0, "delRate": 0.0}, {"area": "试卷征集时效1h", "count": 9, "del": 0, "delRate": 0.0}, {"area": "PKvip提问时效5min", "count": 5, "del": 1, "delRate": 20.0}, {"area": "成人昵称", "count": 3, "del": 1, "delRate": 33.33}, {"area": "PK视频-切帧（增量）时效1h", "count": 2, "del": 0, "delRate": 0.0}, {"area": "k视频", "count": 1, "del": 0, "delRate": 0.0}]}, {"name": "雷晓娟01-vw", "totalAudit": 15817, "totalPass": 12925, "totalDel": 2892, "totalDelRate": 18.28, "areas": [{"area": "PK视频-切帧（存量）", "count": 6296, "del": 16, "delRate": 0.25}, {"area": "CK社区图文帖时效10min", "count": 3347, "del": 2508, "delRate": 74.93}, {"area": "PK题目(iframe)", "count": 1790, "del": 0, "delRate": 0.0}, {"area": "PK题目过存量（iframe）", "count": 970, "del": 14, "delRate": 1.44}, {"area": "CK社区二级评论时效15min", "count": 860, "del": 167, "delRate": 19.42}, {"area": "PU题目打标(iframe)", "count": 560, "del": 3, "delRate": 0.54}, {"area": "CK社区一级评论时效15min", "count": 318, "del": 112, "delRate": 35.22}, {"area": "PKvip回答时效5min", "count": 286, "del": 0, "delRate": 0.0}, {"area": "k评论审核区", "count": 276, "del": 9, "delRate": 3.26}, {"area": "k视频", "count": 261, "del": 0, "delRate": 0.0}, {"area": "k昵称", "count": 165, "del": 33, "delRate": 20.0}, {"area": "k长文本帖时效1h", "count": 150, "del": 12, "delRate": 8.0}, {"area": "PK视频题目(管低质5以内运算）", "count": 142, "del": 0, "delRate": 0.0}, {"area": "K短文本帖时效4h", "count": 100, "del": 11, "delRate": 11.0}, {"area": "PK题目时效20min", "count": 81, "del": 1, "delRate": 1.23}, {"area": "PK题目时效1h", "count": 69, "del": 0, "delRate": 0.0}, {"area": "PK视频题目(管低质5以内运算）iframe时效1h", "count": 46, "del": 0, "delRate": 0.0}, {"area": "PKvip提问时效5min", "count": 25, "del": 0, "delRate": 0.0}, {"area": "PK试卷时效30min", "count": 22, "del": 0, "delRate": 0.0}, {"area": "PK试卷iframe", "count": 15, "del": 1, "delRate": 6.67}, {"area": "AI昵称", "count": 13, "del": 3, "delRate": 23.08}, {"area": "PK试卷1", "count": 9, "del": 2, "delRate": 22.22}, {"area": "PK题目", "count": 7, "del": 0, "delRate": 0.0}, {"area": "PK视频-切帧（增量）时效1h", "count": 5, "del": 0, "delRate": 0.0}, {"area": "编程vip时效15min", "count": 3, "del": 0, "delRate": 0.0}, {"area": "PK视频题目(管低质5以内运算)日清iframe", "count": 1, "del": 0, "delRate": 0.0}]}, {"name": "颜小丽01-vw", "totalAudit": 13614, "totalPass": 12619, "totalDel": 995, "totalDelRate": 7.31, "areas": [{"area": "PK视频-切帧（存量）", "count": 4800, "del": 18, "delRate": 0.38}, {"area": "PK题目(iframe)", "count": 4383, "del": 1, "delRate": 0.02}, {"area": "k图文区", "count": 1250, "del": 313, "delRate": 25.04}, {"area": "CK社区图文帖时效10min", "count": 1073, "del": 424, "delRate": 39.52}, {"area": "CK社区二级评论时效15min", "count": 490, "del": 80, "delRate": 16.33}, {"area": "PU题目打标(iframe)", "count": 336, "del": 11, "delRate": 3.27}, {"area": "CK社区一级评论时效15min", "count": 300, "del": 91, "delRate": 30.33}, {"area": "PK视频题目(管低质5以内运算)日清iframe", "count": 168, "del": 0, "delRate": 0.0}, {"area": "k评论审核区", "count": 168, "del": 10, "delRate": 5.95}, {"area": "K长文本帖时效4h", "count": 91, "del": 15, "delRate": 16.48}, {"area": "PK题目过存量（iframe）", "count": 90, "del": 1, "delRate": 1.11}, {"area": "编程时效2h", "count": 88, "del": 1, "delRate": 1.14}, {"area": "k昵称", "count": 87, "del": 9, "delRate": 10.34}, {"area": "PK题目时效1h", "count": 45, "del": 0, "delRate": 0.0}, {"area": "成人图文区", "count": 44, "del": 0, "delRate": 0.0}, {"area": "PK视频题目(管低质5以内运算）", "count": 43, "del": 0, "delRate": 0.0}, {"area": "试卷征集时效1h", "count": 35, "del": 4, "delRate": 11.43}, {"area": "k长文本帖时效1h", "count": 30, "del": 6, "delRate": 20.0}, {"area": "K短文本帖时效4h", "count": 29, "del": 8, "delRate": 27.59}, {"area": "编程vip时效15min", "count": 21, "del": 0, "delRate": 0.0}, {"area": "PK试卷时效30min", "count": 11, "del": 0, "delRate": 0.0}, {"area": "PKvip回答时效5min", "count": 9, "del": 0, "delRate": 0.0}, {"area": "PK试卷", "count": 7, "del": 1, "delRate": 14.29}, {"area": "k视频", "count": 6, "del": 0, "delRate": 0.0}, {"area": "AI昵称", "count": 4, "del": 2, "delRate": 50.0}, {"area": "PK视频题目(管低质5以内运算)时效1h", "count": 2, "del": 0, "delRate": 0.0}, {"area": "PKvip提问时效5min", "count": 2, "del": 0, "delRate": 0.0}, {"area": "PK视频题目(管低质5以内运算）iframe时效1h", "count": 1, "del": 0, "delRate": 0.0}, {"area": "PK题目", "count": 1, "del": 0, "delRate": 0.0}]}, {"name": "张丽蓉02-vw", "totalAudit": 12378, "totalPass": 12353, "totalDel": 25, "totalDelRate": 0.2, "areas": [{"area": "PK题目(iframe)", "count": 7837, "del": 1, "delRate": 0.01}, {"area": "PK题目过存量（iframe）", "count": 3400, "del": 8, "delRate": 0.24}, {"area": "PK视频-切帧（存量）", "count": 1024, "del": 4, "delRate": 0.39}, {"area": "PK题目时效1h", "count": 47, "del": 0, "delRate": 0.0}, {"area": "k昵称", "count": 40, "del": 9, "delRate": 22.5}, {"area": "k评论审核区", "count": 13, "del": 3, "delRate": 23.08}, {"area": "K封面图审核区", "count": 8, "del": 0, "delRate": 0.0}, {"area": "PK视频题目(管低质5以内运算)时效1h", "count": 4, "del": 0, "delRate": 0.0}, {"area": "PK试卷时效30min", "count": 2, "del": 0, "delRate": 0.0}, {"area": "PK视频题目(管低质5以内运算）", "count": 1, "del": 0, "delRate": 0.0}, {"area": "PK题目", "count": 1, "del": 0, "delRate": 0.0}, {"area": "PK试卷iframe", "count": 1, "del": 0, "delRate": 0.0}]}, {"name": "赖宇01-vw", "totalAudit": 11687, "totalPass": 11345, "totalDel": 342, "totalDelRate": 2.93, "areas": [{"area": "PK视频-切帧（存量）", "count": 7690, "del": 97, "delRate": 1.26}, {"area": "PK题目(iframe)", "count": 2994, "del": 6, "delRate": 0.2}, {"area": "PK题目过存量（iframe）", "count": 200, "del": 1, "delRate": 0.5}, {"area": "CK社区二级评论时效15min", "count": 194, "del": 48, "delRate": 24.74}, {"area": "CK社区图文帖时效10min", "count": 147, "del": 93, "delRate": 63.27}, {"area": "CK社区一级评论时效15min", "count": 136, "del": 54, "delRate": 39.71}, {"area": "k评论审核区", "count": 112, "del": 11, "delRate": 9.82}, {"area": "试卷征集时效1h", "count": 78, "del": 0, "delRate": 0.0}, {"area": "k图文区", "count": 60, "del": 31, "delRate": 51.67}, {"area": "K封面图审核区", "count": 35, "del": 0, "delRate": 0.0}, {"area": "PKvip回答时效5min", "count": 18, "del": 0, "delRate": 0.0}, {"area": "K长文本帖时效4h", "count": 9, "del": 1, "delRate": 11.11}, {"area": "k昵称", "count": 8, "del": 0, "delRate": 0.0}, {"area": "PK视频题目(管低质5以内运算)日清iframe", "count": 3, "del": 0, "delRate": 0.0}, {"area": "PK视频-切帧（增量）时效1h", "count": 3, "del": 0, "delRate": 0.0}]}, {"name": "李达玮01-vw", "totalAudit": 9949, "totalPass": 8974, "totalDel": 975, "totalDelRate": 9.8, "areas": [{"area": "PK视频-切帧（存量）", "count": 2840, "del": 1, "delRate": 0.04}, {"area": "CK社区图文帖时效10min", "count": 1979, "del": 849, "delRate": 42.9}, {"area": "PU题目打标(iframe)", "count": 1380, "del": 36, "delRate": 2.61}, {"area": "PK题目(iframe)", "count": 1026, "del": 0, "delRate": 0.0}, {"area": "PK题目过存量（iframe）", "count": 630, "del": 8, "delRate": 1.27}, {"area": "K短文本帖时效4h", "count": 600, "del": 35, "delRate": 5.83}, {"area": "k长文本帖时效1h", "count": 400, "del": 17, "delRate": 4.25}, {"area": "PKvip回答时效5min", "count": 249, "del": 0, "delRate": 0.0}, {"area": "PKvip提问时效5min", "count": 172, "del": 2, "delRate": 1.16}, {"area": "成人图文区", "count": 163, "del": 0, "delRate": 0.0}, {"area": "编程vip时效15min", "count": 110, "del": 0, "delRate": 0.0}, {"area": "PK题目时效20min", "count": 109, "del": 0, "delRate": 0.0}, {"area": "K长文本帖时效4h", "count": 98, "del": 3, "delRate": 3.06}, {"area": "CK社区二级评论时效15min", "count": 56, "del": 6, "delRate": 10.71}, {"area": "CK社区一级评论时效15min", "count": 55, "del": 16, "delRate": 29.09}, {"area": "PK试卷iframe", "count": 26, "del": 0, "delRate": 0.0}, {"area": "PK视频题目(管低质5以内运算）iframe时效1h", "count": 21, "del": 0, "delRate": 0.0}, {"area": "k昵称", "count": 11, "del": 0, "delRate": 0.0}, {"area": "成人昵称", "count": 8, "del": 0, "delRate": 0.0}, {"area": "PK视频-切帧（增量）时效1h", "count": 7, "del": 1, "delRate": 14.29}, {"area": "成人评论", "count": 6, "del": 0, "delRate": 0.0}, {"area": "AI昵称", "count": 3, "del": 1, "delRate": 33.33}]}, {"name": "丁铭浩01-vw", "totalAudit": 9674, "totalPass": 9597, "totalDel": 77, "totalDelRate": 0.8, "areas": [{"area": "PK题目过存量（iframe）", "count": 5024, "del": 4, "delRate": 0.08}, {"area": "PK题目(iframe)", "count": 4093, "del": 1, "delRate": 0.02}, {"area": "K长文本帖时效4h", "count": 343, "del": 31, "delRate": 9.04}, {"area": "k长文本帖时效1h", "count": 108, "del": 41, "delRate": 37.96}, {"area": "PK题目时效1h", "count": 92, "del": 0, "delRate": 0.0}, {"area": "PK试卷时效30min", "count": 13, "del": 0, "delRate": 0.0}, {"area": "PK视频-切帧（增量）时效1h", "count": 1, "del": 0, "delRate": 0.0}]}, {"name": "李文旭01-vw", "totalAudit": 8897, "totalPass": 7806, "totalDel": 1091, "totalDelRate": 12.26, "areas": [{"area": "PK视频-切帧（存量）", "count": 3007, "del": 5, "delRate": 0.17}, {"area": "k评论审核区", "count": 2585, "del": 187, "delRate": 7.23}, {"area": "K长文本帖时效4h", "count": 1127, "del": 126, "delRate": 11.18}, {"area": "CK社区图文帖时效10min", "count": 998, "del": 587, "delRate": 58.82}, {"area": "K短文本帖时效4h", "count": 930, "del": 135, "delRate": 14.52}, {"area": "k长文本帖时效1h", "count": 250, "del": 51, "delRate": 20.4}]}, {"name": "陶明濠01-vw", "totalAudit": 4807, "totalPass": 4662, "totalDel": 145, "totalDelRate": 3.02, "areas": [{"area": "k评论审核区", "count": 1657, "del": 38, "delRate": 2.29}, {"area": "编程时效2h", "count": 1560, "del": 79, "delRate": 5.06}, {"area": "PK视频-切帧（存量）", "count": 1199, "del": 1, "delRate": 0.08}, {"area": "K长文本帖时效4h", "count": 147, "del": 6, "delRate": 4.08}, {"area": "编程vip时效15min", "count": 135, "del": 0, "delRate": 0.0}, {"area": "k昵称", "count": 84, "del": 19, "delRate": 22.62}, {"area": "K短文本帖时效4h", "count": 20, "del": 2, "delRate": 10.0}, {"area": "k长文本帖时效1h", "count": 5, "del": 0, "delRate": 0.0}]}, {"name": "周国02-vw", "totalAudit": 4580, "totalPass": 4437, "totalDel": 143, "totalDelRate": 3.12, "areas": [{"area": "PK视频-切帧（存量）", "count": 2298, "del": 5, "delRate": 0.22}, {"area": "K长文本帖时效4h", "count": 1753, "del": 105, "delRate": 5.99}, {"area": "PU题目打标(iframe)", "count": 420, "del": 17, "delRate": 4.05}, {"area": "编程时效2h", "count": 106, "del": 14, "delRate": 13.21}, {"area": "k长文本帖时效1h", "count": 3, "del": 2, "delRate": 66.67}]}, {"name": "廖俊凯01-vw", "totalAudit": 734, "totalPass": 690, "totalDel": 44, "totalDelRate": 5.99, "areas": [{"area": "PU题目打标(iframe)", "count": 416, "del": 13, "delRate": 3.12}, {"area": "K长文本帖时效4h", "count": 181, "del": 15, "delRate": 8.29}, {"area": "K短文本帖时效4h", "count": 63, "del": 8, "delRate": 12.7}, {"area": "k长文本帖时效1h", "count": 52, "del": 3, "delRate": 5.77}, {"area": "编程时效2h", "count": 20, "del": 5, "delRate": 25.0}, {"area": "编程vip时效15min", "count": 2, "del": 0, "delRate": 0.0}]}]};
+
+function fmt(n) { return Number(n).toLocaleString(); }
+
+document.getElementById('reportDate').textContent = DATA.monthDay;
+document.getElementById('totalAudit').textContent = fmt(DATA.totalAudit);
+document.getElementById('totalPass').textContent = fmt(DATA.totalPass) + ' (' + DATA.totalPassRate + '%)';
+document.getElementById('totalDel').textContent = fmt(DATA.totalDel) + ' (' + DATA.totalDelRate + '%)';
+document.getElementById('totalPeople').textContent = DATA.summary.length + ' 人';
+
+// 总量表
+const tbody = document.querySelector('#summaryTable tbody');
+DATA.summary.forEach(r => {
+  const flag = r.totalDelRate >= 35 ? '<span class="tag-danger">删除率高</span>' : '';
+  const delColor = r.totalDelRate >= 35 ? '#e74c3c' : (r.totalDelRate >= 20 ? '#f39c12' : '#27ae60');
+  const row = document.createElement('tr');
+  row.innerHTML = `
+    <td>${r.姓名}${flag}</td>
+    <td>${fmt(r.totalAudit)}</td>
+    <td>${fmt(r.totalPass)}</td>
+    <td>${fmt(r.totalDel)}</td>
+    <td><span style="color:${delColor};font-weight:600">${r.totalDelRate}%</span></td>
+  `;
+  tbody.appendChild(row);
+});
+
+// 明细卡片
+const container = document.getElementById('detailContainer');
+DATA.detail_by_person.forEach(person => {
+  const card = document.createElement('div');
+  card.className = 'person-card';
+
+  const delRateColor = person.totalDelRate >= 35 ? '#e74c3c' : (person.totalDelRate >= 20 ? '#f39c12' : '#27ae60');
+
+  let areaItems = person.areas.map(a => {
+    const flag = a.delRate >= 35 ? '<span class="tag-danger">高</span>' : '';
+    const barColor = a.delRate >= 35 ? '#e74c3c' : (a.delRate >= 20 ? '#f39c12' : '#27ae60');
+    const barW = Math.min(a.delRate, 100);
+    return `<div class="area-item">
+      <span class="area-name">${a.area}${flag}</span>
+      <div class="area-right">
+        <div class="progress-bar"><div class="fill" style="width:${barW}%;background:${barColor}"></div></div>
+        <span class="area-count">${fmt(a.count)} <span style="color:${barColor}">(${a.delRate}%)</span></span>
+      </div>
+    </div>`;
+  }).join('');
+
+  card.innerHTML = `
+    <div class="person-header">
+      <div>
+        <div class="person-name">${person.name}</div>
+      </div>
+      <div class="person-stats">
+        <div class="person-stat"><div class="val">${fmt(person.totalAudit)}</div><div class="lbl">审核量</div></div>
+        <div class="person-stat"><div class="val" style="color:${delRateColor}">${person.totalDelRate}%</div><div class="lbl">删除率</div></div>
+      </div>
+    </div>
+    <div class="area-list">${areaItems}</div>
+  `;
+  container.appendChild(card);
+});
+</script>
+</body>
+</html>
