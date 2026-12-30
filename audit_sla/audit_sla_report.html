@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>审核区超时效监控 2026-12-31 01:09:21</title>
+<title>审核区超时效监控 2026-12-31 01:19:21</title>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; }
 body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif; background:#f0f2f5; color:#333; padding:20px; }
@@ -39,13 +39,13 @@ td { padding:9px 10px; border-bottom:1px solid #f1f5f9; }
   
   <div class="header">
     <h1>⏰ 审核区超时效监控</h1>
-    <div class="meta">扫描时间 2026-12-31 01:09:21（快检<1h 12-31 01:09 ｜ 常规≥1h 12-31 00:48） ｜ 口径：单条滞留 &gt; 该区时效即超时（名称标注优先，未标注默认 24h）</div>
+    <div class="meta">扫描时间 2026-12-31 01:19:21（快检<1h 12-31 01:19 ｜ 常规≥1h 12-31 00:48） ｜ 口径：单条滞留 &gt; 该区时效即超时（名称标注优先，未标注默认 24h）</div>
   </div>
   <div class="stats">
-    <div class="stat"><div class="label">审核区总数</div><div class="value blue">10</div></div>
-    <div class="stat"><div class="label">当前总待审</div><div class="value blue">420</div></div>
-    <div class="stat"><div class="label">存在超时的区</div><div class="value red">1</div></div>
-    <div class="stat"><div class="label">累计超时条数*</div><div class="value orange">9</div></div>
+    <div class="stat"><div class="label">审核区总数</div><div class="value blue">11</div></div>
+    <div class="stat"><div class="label">当前总待审</div><div class="value blue">599</div></div>
+    <div class="stat"><div class="label">存在超时的区</div><div class="value red">3</div></div>
+    <div class="stat"><div class="label">累计超时条数*</div><div class="value orange">166</div></div>
   </div>
   <div class="card">
     <h2>各审核区状态</h2>
@@ -100,21 +100,29 @@ td { padding:9px 10px; border-bottom:1px solid #f1f5f9; }
 <td>43分</td>
 <td>2026-12-31 00:04:36</td>
 </tr><tr>
-<td><span class="badge warn">积压</span> CK社区图文帖时效10min</td>
-<td class="num">13</td>
+<td><span class="badge danger">超时</span> CK社区图文帖时效10min</td>
+<td class="num">43</td>
 <td>10分钟</td>
-<td class="num">16</td>
-<td class="num ">0</td>
-<td>2分</td>
-<td>2026-12-31 01:06:44</td>
+<td class="num">44</td>
+<td class="num red">16</td>
+<td>12分</td>
+<td>2026-12-31 01:06:48</td>
 </tr><tr>
 <td><span class="badge warn">积压</span> CK社区一级评论时效15min</td>
-<td class="num">1</td>
+<td class="num">4</td>
 <td>15分钟</td>
-<td class="num">1</td>
+<td class="num">5</td>
 <td class="num ">0</td>
-<td>1分</td>
+<td>11分</td>
 <td>2026-12-31 01:08:02</td>
+</tr><tr>
+<td><span class="badge danger">超时</span> CK社区二级评论时效15min</td>
+<td class="num">146</td>
+<td>15分钟</td>
+<td class="num">146</td>
+<td class="num red">141</td>
+<td>1.4时</td>
+<td>2026-12-30 23:53:11</td>
 </tr><tr>
 <td><span class="badge warn">积压</span> 试卷征集时效1h</td>
 <td class="num">4</td>
@@ -135,6 +143,12 @@ td { padding:9px 10px; border-bottom:1px solid #f1f5f9; }
     </table>
   </div>
   <div class="card">
+<h3>🔴 CK社区二级评论时效15min <span class="tag">超时 141 条 / 待审 146</span></h3>
+<p class="meta">时效要求 15分钟，最长滞留 <b>1.4时</b>（入库 2026-12-30 23:53:11，高中地理热力环流笔记）</p>
+</div><div class="card">
+<h3>🔴 CK社区图文帖时效10min <span class="tag">超时 16 条 / 待审 43</span></h3>
+<p class="meta">时效要求 10分钟，最长滞留 <b>12分</b>（入库 2026-12-31 01:06:48，小猫头像框）</p>
+</div><div class="card">
 <h3>🔴 K长文本帖时效4h <span class="tag">超时 9 条 / 待审 123</span></h3>
 <p class="meta">时效要求 4.0小时，最长滞留 <b>7.4时</b>（入库 2026-12-30 17:21:21，我最喜欢的季节）</p>
 </div>
