@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>审核区超时效监控 2027-01-02 01:19:20</title>
+<title>审核区超时效监控 2027-01-02 01:29:20</title>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; }
 body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif; background:#f0f2f5; color:#333; padding:20px; }
@@ -39,13 +39,13 @@ td { padding:9px 10px; border-bottom:1px solid #f1f5f9; }
   
   <div class="header">
     <h1>⏰ 审核区超时效监控</h1>
-    <div class="meta">扫描时间 2027-01-02 01:19:20（快检<1h 01-02 01:19 ｜ 常规≥1h 01-02 00:48） ｜ 口径：单条滞留 &gt; 该区时效即超时（名称标注优先，未标注默认 24h）</div>
+    <div class="meta">扫描时间 2027-01-02 01:29:20（快检<1h 01-02 01:29 ｜ 常规≥1h 01-02 00:48） ｜ 口径：单条滞留 &gt; 该区时效即超时（名称标注优先，未标注默认 24h）</div>
   </div>
   <div class="stats">
-    <div class="stat"><div class="label">审核区总数</div><div class="value blue">10</div></div>
-    <div class="stat"><div class="label">当前总待审</div><div class="value blue">1,251</div></div>
+    <div class="stat"><div class="label">审核区总数</div><div class="value blue">11</div></div>
+    <div class="stat"><div class="label">当前总待审</div><div class="value blue">1,266</div></div>
     <div class="stat"><div class="label">存在超时的区</div><div class="value red">5</div></div>
-    <div class="stat"><div class="label">累计超时条数*</div><div class="value orange">122</div></div>
+    <div class="stat"><div class="label">累计超时条数*</div><div class="value orange">133</div></div>
   </div>
   <div class="card">
     <h2>各审核区状态</h2>
@@ -100,21 +100,37 @@ td { padding:9px 10px; border-bottom:1px solid #f1f5f9; }
 <td>1.2时</td>
 <td>2027-01-01 23:37:39</td>
 </tr><tr>
-<td><span class="badge danger">超时</span> CK社区一级评论时效15min</td>
-<td class="num">24</td>
+<td><span class="badge warn">积压</span> CK社区图文帖时效10min</td>
+<td class="num">46</td>
+<td>10分钟</td>
+<td class="num">47</td>
+<td class="num ">0</td>
+<td>9分</td>
+<td>2027-01-02 01:20:01</td>
+</tr><tr>
+<td><span class="badge warn">积压</span> CK社区一级评论时效15min</td>
+<td class="num">6</td>
 <td>15分钟</td>
-<td class="num">24</td>
-<td class="num red">13</td>
-<td>22分</td>
-<td>2027-01-02 00:56:48</td>
+<td class="num">6</td>
+<td class="num ">0</td>
+<td>7分</td>
+<td>2027-01-02 01:22:02</td>
 </tr><tr>
 <td><span class="badge danger">超时</span> CK社区二级评论时效15min</td>
-<td class="num">26</td>
+<td class="num">16</td>
 <td>15分钟</td>
-<td class="num">88</td>
-<td class="num red">49</td>
-<td>27分</td>
-<td>2027-01-02 00:52:17</td>
+<td class="num">107</td>
+<td class="num red">72</td>
+<td>37分</td>
+<td>2027-01-02 00:51:46</td>
+</tr><tr>
+<td><span class="badge danger">超时</span> PKvip回答时效5min</td>
+<td class="num">3</td>
+<td>5分钟</td>
+<td class="num">3</td>
+<td class="num red">1</td>
+<td>7分</td>
+<td>2027-01-02 01:22:22</td>
 </tr><tr>
 <td><span class="badge danger">超时</span> AI昵称</td>
 <td class="num">1</td>
@@ -127,8 +143,8 @@ td { padding:9px 10px; border-bottom:1px solid #f1f5f9; }
     </table>
   </div>
   <div class="card">
-<h3>🔴 CK社区二级评论时效15min <span class="tag">超时 49 条 / 待审 26</span></h3>
-<p class="meta">时效要求 15分钟，最长滞留 <b>27分</b>（入库 2027-01-02 00:52:17，我的MBTI人格是：ISFJ）</p>
+<h3>🔴 CK社区二级评论时效15min <span class="tag">超时 72 条 / 待审 16</span></h3>
+<p class="meta">时效要求 15分钟，最长滞留 <b>37分</b>（入库 2027-01-02 00:51:46，我在【从未拥有和得而复失哪个更遗憾?】投票中,为【得而复失]）</p>
 </div><div class="card">
 <h3>🔴 K长文本帖时效4h <span class="tag">超时 44 条 / 待审 214</span></h3>
 <p class="meta">时效要求 4.0小时，最长滞留 <b>569.6天</b>（入库 2025-06-11 10:30:09，长相思）</p>
@@ -136,8 +152,8 @@ td { padding:9px 10px; border-bottom:1px solid #f1f5f9; }
 <h3>🔴 k长文本帖时效1h <span class="tag">超时 15 条 / 待审 72</span></h3>
 <p class="meta">时效要求 1.0小时，最长滞留 <b>1.2时</b>（入库 2027-01-01 23:37:39，）</p>
 </div><div class="card">
-<h3>🔴 CK社区一级评论时效15min <span class="tag">超时 13 条 / 待审 24</span></h3>
-<p class="meta">时效要求 15分钟，最长滞留 <b>22分</b>（入库 2027-01-02 00:56:48，我在【从未拥有和得而复失哪个更遗憾?】投票中,为【得而复失】）</p>
+<h3>🔴 PKvip回答时效5min <span class="tag">超时 1 条 / 待审 3</span></h3>
+<p class="meta">时效要求 5分钟，最长滞留 <b>7分</b>（入库 2027-01-02 01:22:22，）</p>
 </div><div class="card">
 <h3>🔴 AI昵称 <span class="tag">超时 1 条 / 待审 1</span></h3>
 <p class="meta">时效要求 1.0小时，最长滞留 <b>1.0时</b>（入库 2027-01-01 23:46:04，）</p>
